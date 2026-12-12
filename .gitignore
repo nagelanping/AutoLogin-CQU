@@ -3,3 +3,5 @@ release/
 *.code-workspace
 src/linux/AutoLogin-CQU
 src/windows/AutoLogin-CQU.exe
+/.agent/scratch/
+/PAPERCUTS.md

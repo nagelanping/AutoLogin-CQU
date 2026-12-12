@@ -2,7 +2,7 @@
 
 校园网自动认证工具，定时向门户重发认证请求以保持登录状态，针对登录网页不弹出、登录网页异常、频繁掉登录状态等场景。提供 Windows 与 Linux 的 C++ 版本。
 
-- **Python 版本不再维护，已归档**
+Windows 和 Linux 的 C++ 版本均已完成开发并通过实机验证，现仅做维护。Python 版本已归档，停止维护。
 
 ## **项目背景与设计理念**
 
@@ -28,7 +28,7 @@
 1. 下载 `AutoLogin-CQU_Windows_CPP.zip`
 2. 解压，**确保 `config.yaml` 与 `AutoLogin-CQU.exe` 在同一目录**
 3. 使用记事本编辑 ``config.yaml`` ，按照注释的提示**补全上网账号信息**
-4. 双击运行 `AutoLogin-CQU.exe`；如需登录后无窗口后台自动运行，按 `windows-headless-setup.md` 配置任务计划程序
+4. 双击运行 `AutoLogin-CQU.exe`；如需登录后无窗口后台自动运行，请参阅 [Windows 任务计划程序配置指南](docs/windows-headless.md)
 
 **Linux 用户:**
 
@@ -36,7 +36,7 @@
 2. 解压并赋予执行权限，**确保 `config.yaml` 与 `AutoLogin-CQU` 在同一目录**
 3. 编辑 ``config.yaml`` ，按照注释的提示**补全上网账号信息**
 4. 确认系统已安装 libcurl 运行库（由 `curl` 包提供）
-5. 进入解压目录后运行 `./AutoLogin-CQU`（不推荐长期手动运行，建议配置 systemd 启动项，请参考 `linux_systemd-setup.md`）
+5. 进入解压目录后运行 `./AutoLogin-CQU`。长期运行建议按 [Linux systemd 部署指南](docs/linux-systemd.md) 配置服务。
 
 离线自检：Linux 运行 `./AutoLogin-CQU --self-test`，Windows 运行 `AutoLogin-CQU.exe --self-test`。自检不读取配置文件、不访问网络，校验响应分类与本机地址选择逻辑，全部通过时退出码为 `0`。可用于部署前确认二进制在目标系统可正常运行。
 
