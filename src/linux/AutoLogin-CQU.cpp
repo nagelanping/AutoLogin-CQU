@@ -465,6 +465,11 @@ bool ContainsJsonIntField(const string &response, const string &key, int expecte
             int value = stoi(response.substr(valueStart, pos - valueStart));
             if (quoted && (pos >= response.size() || response[pos] != '"'))
                 continue;
+            size_t end = pos + (quoted ? 1 : 0);
+            while (end < response.size() && isspace((unsigned char)response[end]))
+                ++end;
+            if (end == response.size() || (response[end] != ',' && response[end] != '}'))
+                continue;
             if (value == expected)
                 return true;
         }
@@ -821,6 +826,9 @@ bool RunSelfTest()
         {"already_online_drcom", "{\"result\":0,\"ret_code\":1,\"message\":\"Welcome to Drcom System\"}", LoginResult::AlreadyOnline},
         {"auth_failure", "{\"result\":0,\"ret_code\":1,\"message\":\"user not exist\"}", LoginResult::Failed},
         {"result_prefix_must_not_match", "{\"result\":12}", LoginResult::Failed},
+        {"fractional_result", "{\"result\":1.5}", LoginResult::Failed},
+        {"exponent_ret_code", "{\"ret_code\":2e3}", LoginResult::Failed},
+        {"quoted_suffix", "{\"result\":\"1\"x}", LoginResult::Failed},
         {"ret_code_prefix_must_not_match", "{\"ret_code\":21}", LoginResult::Failed},
         {"empty_response", "", LoginResult::Failed},
         {"html_error_page", "<html><head><title>502 Bad Gateway</title></head><body>gateway error</body></html>", LoginResult::Failed},
@@ -830,6 +838,11 @@ bool RunSelfTest()
     };
 
     int failedCount = 0;
+    if (UnquoteYamlValue(" abc#123 # comment") != "abc#123")
+    {
+        cerr << "self-test: inline comment parsing failed" << endl;
+        ++failedCount;
+    }
     for (const Case &c : cases)
     {
         LoginResult got = ClassifyLoginResponse(c.body);

@@ -90,7 +90,7 @@ string StripInlineComment(const string &value)
             inSingleQuote = !inSingleQuote;
         else if (c == '"' && !inSingleQuote)
             inDoubleQuote = !inDoubleQuote;
-        else if (c == '#' && !inSingleQuote && !inDoubleQuote)
+        else if (c == '#' && !inSingleQuote && !inDoubleQuote && (i == 0 || isspace(static_cast<unsigned char>(value[i - 1]))))
             return value.substr(0, i);
     }
 
@@ -306,6 +306,7 @@ atomic<DWORD> g_dwMessageThreadId(0);
 atomic_bool g_bPaused(false);       // 暂停状态
 atomic_bool g_bHiddenToTray(false); // 已隐藏到托盘
 atomic_bool g_bTraySupported(false);
+atomic_bool g_bTrayIconReady(false);
 
 // 系统托盘相关
 #define WM_TRAYICON (WM_USER + 1)
@@ -423,6 +424,7 @@ bool CreateTrayIcon(HWND hWnd)
 // 删除托盘图标
 void RemoveTrayIcon()
 {
+    g_bTrayIconReady.store(false);
     Shell_NotifyIconW(NIM_DELETE, &g_nid);
 }
 
@@ -506,7 +508,7 @@ DWORD WINAPI ConsoleMonitorThread(LPVOID lpParam)
 {
     while (WaitForSingleObject(g_hExitEvent, 200) == WAIT_TIMEOUT)
     {
-        if (HasClassicConsoleTraySupport() && !g_bHiddenToTray.load() && IsIconic(g_hConsole))
+        if (g_bTrayIconReady.load() && HasClassicConsoleTraySupport() && !g_bHiddenToTray.load() && IsIconic(g_hConsole))
             HideToTray();
     }
     return 0;
@@ -567,7 +569,8 @@ DWORD WINAPI MessageLoopThread(LPVOID lpParam)
     g_hWnd = CreateMessageWindow();
     if (g_hWnd)
     {
-        if (!CreateTrayIcon(g_hWnd))
+        g_bTrayIconReady.store(CreateTrayIcon(g_hWnd));
+        if (!g_bTrayIconReady.load())
             cerr << "[警告] 无法创建托盘图标，托盘功能不可用。" << endl;
     }
     else
@@ -1103,6 +1106,11 @@ bool ContainsJsonIntField(const string &response, const string &key, int expecte
             int value = stoi(response.substr(valueStart, pos - valueStart));
             if (quoted && (pos >= response.size() || response[pos] != '"'))
                 continue;
+            size_t end = pos + (quoted ? 1 : 0);
+            while (end < response.size() && isspace((unsigned char)response[end]))
+                ++end;
+            if (end == response.size() || (response[end] != ',' && response[end] != '}'))
+                continue;
             if (value == expected)
                 return true;
         }
@@ -1294,6 +1302,9 @@ bool RunSelfTest()
         {"already_online_drcom", "{\"result\":0,\"ret_code\":1,\"message\":\"Welcome to Drcom System\"}", LoginResult::AlreadyOnline},
         {"auth_failure", "{\"result\":0,\"ret_code\":1,\"message\":\"user not exist\"}", LoginResult::Failed},
         {"result_prefix_must_not_match", "{\"result\":12}", LoginResult::Failed},
+        {"fractional_result", "{\"result\":1.5}", LoginResult::Failed},
+        {"exponent_ret_code", "{\"ret_code\":2e3}", LoginResult::Failed},
+        {"quoted_suffix", "{\"result\":\"1\"x}", LoginResult::Failed},
         {"ret_code_prefix_must_not_match", "{\"ret_code\":21}", LoginResult::Failed},
         {"empty_response", "", LoginResult::Failed},
         {"html_error_page", "<html><head><title>502 Bad Gateway</title></head><body>gateway error</body></html>", LoginResult::Failed},
@@ -1303,6 +1314,11 @@ bool RunSelfTest()
     };
 
     int failedCount = 0;
+    if (UnquoteYamlValue(" abc#123 # comment") != "abc#123")
+    {
+        cerr << "self-test: inline comment parsing failed" << endl;
+        ++failedCount;
+    }
     for (const Case &c : cases)
     {
         LoginResult got = ClassifyLoginResponse(c.body);
@@ -1475,10 +1491,10 @@ int main(int argc, char *argv[])
         cout << "=== CQU 自动登录服务已启动 ===" << endl;
         cout << "按 Ctrl+C 或关闭窗口可安全退出。" << endl;
         cout << "按 Ctrl+P 暂停/继续服务。" << endl;
-        if (g_bTraySupported.load())
+        if (hConsoleMonitor && g_bTrayIconReady.load())
             cout << "最小化窗口将隐藏到系统托盘。" << endl;
         else
-            cout << "当前环境不支持最小化到系统托盘；如需使用该功能，请从 cmd.exe 或传统控制台窗口启动。" << endl;
+            cout << "当前无法最小化到系统托盘。" << endl;
 
         while (true)
         {

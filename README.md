@@ -38,7 +38,7 @@ Windows 和 Linux 的 C++ 版本均已完成开发并通过实机验证，现仅
 4. 确认系统已安装 libcurl 运行库（由 `curl` 包提供）
 5. 进入解压目录后运行 `./AutoLogin-CQU`。长期运行建议按 [Linux systemd 部署指南](docs/linux-systemd.md) 配置服务。
 
-离线自检：Linux 运行 `./AutoLogin-CQU --self-test`，Windows 运行 `AutoLogin-CQU.exe --self-test`。自检不读取配置文件、不访问网络，校验响应分类与本机地址选择逻辑，全部通过时退出码为 `0`。可用于部署前确认二进制在目标系统可正常运行。
+离线自检：Linux 运行 `./AutoLogin-CQU --self-test`，Windows 运行 `AutoLogin-CQU.exe --self-test`。自检不读取配置文件、不访问网络，校验配置行内注释、响应分类与本机地址选择逻辑，全部通过时退出码为 `0`。可用于部署前确认二进制在目标系统可正常运行。
 
 ---
 
