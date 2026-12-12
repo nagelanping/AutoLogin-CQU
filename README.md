@@ -25,14 +25,14 @@ Windows 和 Linux 的 C++ 版本均已完成开发并通过实机验证，现仅
 
 **Windows 用户:**
 
-1. 下载 `AutoLogin-CQU_Windows_CPP.zip`
+1. 下载 `AutoLogin-CQU.zip`
 2. 解压，**确保 `config.yaml` 与 `AutoLogin-CQU.exe` 在同一目录**
 3. 使用记事本编辑 ``config.yaml`` ，按照注释的提示**补全上网账号信息**
 4. 双击运行 `AutoLogin-CQU.exe`；如需登录后无窗口后台自动运行，请参阅 [Windows 任务计划程序配置指南](docs/windows-headless.md)
 
 **Linux 用户:**
 
-1. 下载 `AutoLogin-CQU_Linux_CPP.tar.gz`
+1. 下载 `AutoLogin-CQU.tar.gz`
 2. 解压并赋予执行权限，**确保 `config.yaml` 与 `AutoLogin-CQU` 在同一目录**
 3. 编辑 ``config.yaml`` ，按照注释的提示**补全上网账号信息**
 4. 确认系统已安装 libcurl 运行库（由 `curl` 包提供）
