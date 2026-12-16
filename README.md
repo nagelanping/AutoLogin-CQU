@@ -1,47 +1,40 @@
-# AutoLogin-CQU (校园网自动登录工具)
+# AutoLogin-CQU
 
-校园网自动认证工具，定时向门户重发认证请求以保持登录状态，针对登录网页不弹出、登录网页异常、频繁掉登录状态等场景。提供 Windows 与 Linux 的 C++ 版本。
+轻量级重庆大学校园网自动认证与保活工具，用原生 C++ 编写，提供 Windows 与 Linux 双平台可执行文件。针对登录页不弹出、页面异常、挂机掉线、代理或 DNS 干扰等场景，定时直连门户维持在线。
 
-Windows 和 Linux 的 C++ 版本均已完成开发并通过实机验证，现仅做维护。Python 版本已归档，停止维护。
+### 为什么选 AutoLogin-CQU
 
-## **项目背景与设计理念**
+- **轻量免运行环境**：纯 C++ 原生实现（Windows 基于 WinHTTP，Linux 基于 libcurl），无需安装 Python、Node.js 或浏览器自动化依赖，常驻资源占用极低。
+- **抗干扰直连**：支持 IPv6，支持通过 `SERVER_IP` 绕过 DNS 解析，且自动绕过系统代理直连认证门户，多网卡与代理环境下依然稳定。
+- **开箱即用、配置分离**：账号与参数独立存放在 `config.yaml` 中，下载解压、填好账号即可运行，升级二进制无需重配。
+- **真正适合长期挂机**：Windows 支持托盘后台运行或任务计划程序无头自启；Linux 原生适配 systemd 服务与 journal 日志，支持开机无人值守保活。
 
-项目目标是提供在 Windows 与 Linux 上运行的完善的校园网认证工具，支持 IPv6、通过 `SERVER_IP` 绕过 DNS 解析、不经过系统代理直连门户等功能。配置文件与可执行文件分离。
+> 当前 C++ 版本已完成开发并处于维护状态；早期 Python 版本已归档，不再维护。
 
-**核心特性：**
+## 快速开始
 
-- **配置分离**：账号信息和常规设置与核心代码严格分离，配置文件独立于可运行文件
-- **多平台支持**：提供 Windows (.exe) 和 Linux 二进制可执行文件
-- **C++ 实现**：Windows 版基于 WinHTTP 系统 API，Linux 版依赖 libcurl，使用系统原生 API 实现极低的资源开销
-- **运行模式**：Windows 版可把控制台隐藏到托盘（后台）或还原（前台）（仅原版 cmd/powershell，安装 WindowsTerminal 后不生效）；Linux 版面向 systemd 后台服务设计，输出进入 systemd journal
+### Windows
 
----
+1. 下载并解压 `AutoLogin-CQU.zip`，保持 `config.yaml` 与 `AutoLogin-CQU.exe` 在同一目录。
+2. 用记事本编辑 `config.yaml`，按注释填入校园网账号与密码。
+3. 双击运行 `AutoLogin-CQU.exe`（传统 cmd / PowerShell 控制台支持托盘隐藏与还原）。如需登录后无窗口后台自动运行，见 [Windows 任务计划程序配置指南](docs/windows-headless.md)。
 
-## **快速开始**
+### Linux
 
-### 使用 C++
+1. 下载并解压 `AutoLogin-CQU.tar.gz`，确保 `AutoLogin-CQU` 具备可执行权限，且与 `config.yaml` 位于同一目录。
+2. 编辑 `config.yaml`，按注释填入校园网账号与密码。
+3. 确认系统已安装 `libcurl` 运行库（例如 Arch Linux 的 `curl` 包）。
+4. 在解压目录下运行 `./AutoLogin-CQU`。长期后台运行见 [Linux systemd 部署指南](docs/linux-systemd.md)。
 
-预编译版本无需大型运行时环境；Linux 版本需要系统提供 libcurl 运行库。
+### 离线自检
 
-**Windows 用户:**
+部署前可先验证二进制在目标系统上的运行状态：
 
-1. 下载 `AutoLogin-CQU.zip`
-2. 解压，**确保 `config.yaml` 与 `AutoLogin-CQU.exe` 在同一目录**
-3. 使用记事本编辑 ``config.yaml`` ，按照注释的提示**补全上网账号信息**
-4. 双击运行 `AutoLogin-CQU.exe`；如需登录后无窗口后台自动运行，请参阅 [Windows 任务计划程序配置指南](docs/windows-headless.md)
+- Linux：`./AutoLogin-CQU --self-test`
+- Windows：`AutoLogin-CQU.exe --self-test`
 
-**Linux 用户:**
+自检不读取配置文件也不访问网络，用于校验配置解析、响应分类与本机地址选择逻辑，全部通过时退出码为 `0`。
 
-1. 下载 `AutoLogin-CQU.tar.gz`
-2. 解压并赋予执行权限，**确保 `config.yaml` 与 `AutoLogin-CQU` 在同一目录**
-3. 编辑 ``config.yaml`` ，按照注释的提示**补全上网账号信息**
-4. 确认系统已安装 libcurl 运行库（由 `curl` 包提供）
-5. 进入解压目录后运行 `./AutoLogin-CQU`。长期运行建议按 [Linux systemd 部署指南](docs/linux-systemd.md) 配置服务。
+## 许可证
 
-离线自检：Linux 运行 `./AutoLogin-CQU --self-test`，Windows 运行 `AutoLogin-CQU.exe --self-test`。自检不读取配置文件、不访问网络，校验配置行内注释、响应分类与本机地址选择逻辑，全部通过时退出码为 `0`。可用于部署前确认二进制在目标系统可正常运行。
-
----
-
-## **许可证**
-
-本项目基于 [MIT License](LICENSE) 开源。分发需保留版权。
+本项目基于 [MIT License](LICENSE) 开源，分发需保留版权声明。

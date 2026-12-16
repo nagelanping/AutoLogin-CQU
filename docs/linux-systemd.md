@@ -11,20 +11,20 @@
 
 ## 三种部署方式
 
-| 方式 | 运行身份               | 托管           | sudo   | 无需登陆           |
-| ---- | ---------------------- | -------------- | ------ | ------------------------------ |
-| 一   | 新建低权限系统用户 | system manager | 需要   | 是                             |
-| 二   | 普通用户     | system manager | 需要   | 是                             |
-| 三   | 普通用户     | user manager   | 不需要 | 需要额外配置 `loginctl enable-linger` |
+| 方式 | 运行身份 | 托管 | sudo | 无需登录 |
+| ---- | ------------------ | -------------- | ------ | ------------------------------------ |
+| 一 | 新建低权限系统用户 | system manager | 需要 | 是 |
+| 二 | 普通用户 | system manager | 需要 | 是 |
+| 三 | 普通用户 | user manager | 不需要 | 需要额外配置 `loginctl enable-linger` |
 
 ## service 文件
 
 仓库里的 `autologin-cqu.service` 是 system 级模板，含两个占位符：
 
-| 占位符            | 说明               | 取值                                                      |
-| ----------------- | ------------------ | --------------------------------------------------------- |
-| `<USERNAME>`    | 运行服务的用户     | 方式一填`autologin-cqu`；方式二填该用户；方式三删除本行 |
-| `<PROGRAM_DIR>` | 程序目录的绝对路径 | 程序目录的绝对路径                             |
+| 占位符 | 说明 | 取值 |
+| --------------- | ------------------ | --------------------------------------------------------- |
+| `<USERNAME>` | 运行服务的用户 | 方式一填 `autologin-cqu`；方式二填该用户；方式三删除本行 |
+| `<PROGRAM_DIR>` | 程序目录的绝对路径 | 程序目录的绝对路径 |
 
 ## 方式一：专用系统用户
 
@@ -230,13 +230,13 @@ sudo -u autologin-cqu ./AutoLogin-CQU
 ```
 
 方式三把 `cd` 的目录和 `sudo -u` 去掉即可。
-日志中的 `ip=...` 是程序选择并提交给门户的本机 IPv4，括号内标签表示该地址的来源：`manual` 为 `LOGIN_IP` 显式指定；`route` 为按到认证服务器的路由选定源地址；`route-v4-fallback` 为路由探测仅得到 IPv6 且同接口无可用 IPv4，上报 IPv4 退回启发式选定；`heuristic` 为按接口/网段启发式选定。多网卡、VPN、容器或路由器/NAT 环境下，如果该地址不是预期地址，可考虑在 `config.yaml` 中设置 `LOGIN_IP`。
+日志中的 `ip=...` 是程序选择并提交给门户的本机 IPv4，括号内标签表示该地址的来源：`manual` 为 `LOGIN_IP` 显式指定；`route` 为按到认证服务器的路由选定源地址；`route-v4-fallback` 为路由探测仅得到 IPv6 且同接口无可用 IPv4，上报 IPv4 退回启发式选定；`heuristic` 为按接口/网段启发式选定。多网卡、VPN、容器或路由器/NAT 环境下，如果该地址不符合预期，可在 `config.yaml` 中设置 `LOGIN_IP`。
 
 如果日志显示证书校验失败（如 curl error 60 `certificate verify failed`），说明门户证书不在系统 CA 中，设置 `CA_BUNDLE` 指向对应的 CA 证书文件后重启服务。
 
 ### 启动初期日志
 
-即使启动早于校园网门户可用，程序也会按 `CHECK_INTERVAL` 周期重试。启动初期偶发 `warning: DNS resolution of login.cqu.edu.cn failed; falling back to heuristic address`，或 libcurl 的域名解析失败消息（如 `Could not resolve host`），不一定代表配置错误。设置 `SERVER_IP` 后程序绕过 DNS 解析，不会出现上述消息。
+即使启动早于校园网门户可用，程序也会按 `CHECK_INTERVAL` 周期重试。启动初期偶发 `warning: DNS resolution of login.cqu.edu.cn failed; falling back to heuristic address` 或 libcurl 的域名解析失败（如 `Could not resolve host`），通常在网络就绪后自行恢复。设置 `SERVER_IP` 后程序绕过 DNS 解析，不会出现此类日志。
 
 ## 卸载
 
